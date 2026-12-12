@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al Hamd Supermart | Online Order</title>
+<style>
+:root{--red:#c8102e;--dark:#171717;--cream:#fff8f0;--muted:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Nastaliq Urdu",sans-serif;background:#f5f5f5;color:var(--dark)}
+header{background:var(--dark);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:22px;letter-spacing:.3px}.brand span{color:#ffcc33}
+header small{color:#eee}
+.hero{background:linear-gradient(120deg,#a50020,#df1738);color:white;padding:34px 6%;text-align:center}
+.hero h1{font-size:clamp(27px,6vw,44px);margin:0 0 10px}.hero p{margin:0;font-size:17px}
+.hero .pill{display:inline-block;background:#fff;color:#a50020;padding:9px 16px;border-radius:22px;font-weight:bold;margin-top:17px}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #0000000c}
+h2{font-size:21px;margin:0 0 15px;color:var(--red)}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #d1d5db;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{display:grid;grid-template-columns:1fr 100px 42px;gap:8px;margin:9px 0;align-items:center}
+.item input{min-width:0}
+.remove{border:0;background:#fee2e2;color:#b91c1c;border-radius:9px;height:44px;font-size:20px}
+.add{border:1px solid var(--red);background:#fff;color:var(--red);padding:11px 15px;border-radius:10px;font-weight:bold}
+.send{width:100%;border:0;background:#16823b;color:white;padding:16px;border-radius:12px;font-size:18px;font-weight:bold;margin-top:15px}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+footer{text-align:center;padding:25px;color:#666}
+@media(max-width:560px){.row{grid-template-columns:1fr}.item{grid-template-columns:1fr 75px 38px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">AL HAMD <span>SUPERMART</span></div><small>Umair and Gulam Rasool</small></div><small>Asaan Online Shopping & Order</small></header>
+<section class="hero">
+<h1>Al Hamd Supermart</h1>
+<p>Apni zaroorat ki list bhejein — hum samaan tayyar rakh denge.</p>
+<div class="pill">WhatsApp Order • Delivery & Pickup</div>
+</section>
+<main>
+<form id="orderForm">
+<section class="card">
+<h2>Customer Details</h2>
+<div class="row">
+<div><label for="customer">Aapka naam *</label><input id="customer" required placeholder="Apna naam likhein"></div>
+<div><label for="phone">Mobile number *</label><input id="phone" required inputmode="tel" placeholder="03xx xxxxxxx"></div>
+</div>
+<label for="location">Mukammal location / address *</label>
+<textarea id="location" required placeholder="Mohalla, street, ghar number ya Google Maps location ka link"></textarea>
+<label for="method">Samaan kaise lena hai?</label>
+<select id="method"><option>Home Delivery</option><option>Shop se Pickup</option></select>
+</section>
+<section class="card">
+<h2>Apni Shopping List Likhein</h2>
+<p class="note">Har cheez ka naam aur quantity likhein. Zaroorat ho to mazeed items add karein.</p>
+<div id="items">
+<div class="item"><input class="product" required placeholder="Misal: Doodh 1 litre"><input class="qty" required placeholder="Quantity"><button class="remove" type="button" aria-label="Remove item">×</button></div>
+</div>
+<button class="add" id="addItem" type="button">+ Add Another Item</button>
+<label for="fullList">Agar aapke paas poori list pehle se likhi hui hai, to yahan paste karein</label>
+<textarea id="fullList" placeholder="Apni poori shopping list yahan paste karein...\nMisal:\nDoodh 2 litre\nCheeni 1 kg\nChawal 5 kg"></textarea>
+<p class="note">Aap individual items bhi add kar sakte hain aur poori list ek saath bhi paste kar sakte hain.</p>
+<label for="notes">Mazeed hidayat (optional)</label>
+<textarea id="notes" placeholder="Misal: kisi khaas brand ya size ka samaan chahiye"></textarea>
+<button class="send" type="submit">WhatsApp par Order Bhejein</button>
+<p class="note">Order bhejne par WhatsApp khulega. Aap message check karke Send dabayein. Prices aur availability shop confirm karegi.</p>
+</section>
+</form>
+</main>
+<footer>© Al Hamd Supermart</footer>
+<script>
+const items=document.getElementById('items');
+function addRow(){
+ const row=document.createElement('div'); row.className='item';
+ row.innerHTML='<input class="product" required placeholder="Samaan ka naam"><input class="qty" required placeholder="Quantity"><button class="remove" type="button" aria-label="Remove item">×</button>';
+ items.appendChild(row);
+}
+document.getElementById('addItem').addEventListener('click',addRow);
+items.addEventListener('click',e=>{if(e.target.classList.contains('remove')){if(items.children.length>1)e.target.parentElement.remove();}});
+document.getElementById('orderForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const products=[...items.querySelectorAll('.item')].map((r,i)=>`${i+1}. ${r.querySelector('.product').value.trim()} — ${r.querySelector('.qty').value.trim()}`).filter(x=>!x.includes('.  — '));
+ const pastedList=document.getElementById('fullList').value.trim();
+ const orderList=[...products, ...(pastedList ? ['Pasted full list:\\n'+pastedList] : [])].join('\\n');
+ const msg=`*Al Hamd Supermart — New Order*%0A%0A*Name:* ${encodeURIComponent(document.getElementById('customer').value)}%0A*Phone:* ${encodeURIComponent(document.getElementById('phone').value)}%0A*Location:* ${encodeURIComponent(document.getElementById('location').value)}%0A*Order Type:* ${encodeURIComponent(document.getElementById('method').value)}%0A%0A*Shopping List:*%0A${encodeURIComponent(orderList || 'List not entered')}%0A%0A*Extra Instructions:* ${encodeURIComponent(document.getElementById('notes').value||'None')}`;
+ window.location.href='https://wa.me/923082735741?text='+msg;
+});
+</script>
+</body>
+</html>
